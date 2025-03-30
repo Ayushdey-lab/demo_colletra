@@ -1,0 +1,45 @@
+{
+  "canisters": {
+    "demo4_backend": {
+      "candid": "src/demo4_backend/demo4_backend.did",
+      "package": "demo4_backend",
+      "type": "rust"
+    },
+    "demo4_frontend": {
+      "dependencies": [
+        "demo4_backend"
+      ],
+      "source": [
+        "src/demo4_frontend/dist"
+      ],
+      "type": "assets",
+      "workspace": "demo4_frontend"
+    },
+    "internet_identity": {
+      "candid": "https://github.com/dfinity/internet-identity/releases/latest/download/internet_identity.did",
+      "frontend": {},
+      "remote": {
+        "id": {
+          "ic": "rdmx6-jaaaa-aaaaa-aaadq-cai"
+        }
+      },
+      "type": "custom",
+      "wasm": "https://github.com/dfinity/internet-identity/releases/latest/download/internet_identity_dev.wasm.gz"
+    }
+  },
+  "defaults": {
+    "bitcoin": {
+      "enabled": true,
+      "log_level": "info",
+      "nodes": [
+        "127.0.0.1:18444"
+      ]
+    },
+    "build": {
+      "args": "",
+      "packtool": ""
+    }
+  },
+  "output_env_file": ".env",
+  "version": 1
+}
