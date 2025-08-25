@@ -1,3 +1,77 @@
+type CollateralPrice = record {
+  symbol: text;
+  price_e8s: nat;
+  updated_at_ns: nat64;
+};
+type InvestmentShare = record {
+  lender: principal;
+  amount_e8s: nat;
+  invested_at_ns: nat64;
+};
+type Loan = record {
+  loan_id: nat64;
+  borrower: principal;
+  amount_e8s: nat;
+  collateral_symbol: text;
+  collateral_amount_e8s: nat;
+  collateral_value_e8s_snapshot: nat;
+  interest_rate_bps: nat32;
+  duration_days: nat32;
+  created_at_ns: nat64;
+  due_at_ns: nat64;
+  status: variant { PendingFunding; Active; Repaid; Liquidated; Cancelled };
+  total_invested_e8s: nat;
+  total_repaid_e8s: nat;
+  lenders: vec InvestmentShare;
+  last_health_check_ns: nat64;
+};
+type LoanHealthView = record {
+  loan_id: nat64;
+  ltv_bps: nat32;
+  risk_band: variant { Green; Orange; Red };
+  liquidation_threshold_bps: nat32;
+  time_remaining_ns: int;
+  status: variant { PendingFunding; Active; Repaid; Liquidated; Cancelled };
+};
+type NotificationPrefs = record {
+  alerts_enabled: bool;
+  health_threshold_bps: nat32;
+};
+type PlatformStats = record {
+  total_loans: nat64;
+  active_loans: nat64;
+  total_invested_e8s: nat;
+  total_borrowed_e8s: nat;
+  total_users: nat64;
+};
+type Result_<T> = variant { Ok: T; Err: text };
+type Role = variant { Borrower; Lender; Admin };
+type Theme = variant { Light; Dark; Neon };
+type UserProfile = record {
+  principal: principal;
+  role: Role;
+  plug_principal: opt principal;
+  created_at_ns: nat64;
+  last_login_ns: nat64;
+  notif_prefs: NotificationPrefs;
+  theme: Theme;
+};
+
 service : {
-    "greet": (text) -> (text) query;
+  __get_candid_interface_tmp_hack: () -> (text) query;
+  apply_loan: (nat, text, nat, nat32, opt nat32) -> (Result_<Loan>);
+  get_loan: (nat64) -> (opt Loan) query;
+  get_profile: () -> (opt UserProfile) query;
+  invest: (nat64, nat) -> (Result_<Loan>);
+  link_plug: (principal) -> (Result_<UserProfile>);
+  list_borrower_loans: (opt principal) -> (vec Loan) query;
+  list_open_loans: () -> (vec Loan) query;
+  list_prices: () -> (vec CollateralPrice) query;
+  loan_health: (nat64) -> (opt LoanHealthView) query;
+  platform_overview: () -> (PlatformStats) query;
+  register: (Role) -> (UserProfile);
+  repay: (nat64, nat) -> (Result_<Loan>);
+  run_health_check: (nat64) -> (Result_<LoanHealthView>);
+  set_theme: (Theme) -> (Result_<UserProfile>);
+  update_price: (text, nat) -> (Result_<CollateralPrice>);
 }

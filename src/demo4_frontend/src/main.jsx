@@ -1,10 +1,17 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './index.scss';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from './components/auth/AuthContext';
+import AppRouter from './router';
+import './styles/globals.css';
+import { themes, applyTheme } from './theme/tokens';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
+applyTheme(themes.neon);
+
+createRoot(document.getElementById('root')).render(
+  <AuthProvider>
+    <BrowserRouter>
+      <AppRouter />
+    </BrowserRouter>
+  </AuthProvider>
 );
